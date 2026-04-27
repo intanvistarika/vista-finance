@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vistaa's Space 🌸</title>
+    
+    <!-- Google Fonts: Nunito for cute & soft aesthetic -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- SweetAlert2 for cute popups -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        softPink: '#FFE5EC',
+                        softPeach: '#FFD6CC',
+                        softYellow: '#FFF3C7',
+                        softMint: '#D4F0E9',
+                        softLilac: '#E8DFF5',
+                        textDark: '#5C4D5C',
+                        cardWhite: 'rgba(255, 255, 255, 0.7)'
+                    },
+                    fontFamily: {
+                        nunito: ['Nunito', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 8px 30px rgba(0,0,0,0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #FFE5EC 0%, #E8DFF5 100%);
+            color: #5C4D5C;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Glassmorphism utilities */
+        .glass {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFD6CC;
+            border-radius: 10px;
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+
+        .nav-item.active {
+            color: #ff8fab;
+            transform: translateY(-5px);
+        }
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background-color: #ff8fab;
+            border-radius: 50%;
+        }
+
+        input, select, textarea {
+            transition: all 0.3s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #ff8fab;
+            box-shadow: 0 0 0 3px rgba(255, 143, 171, 0.2);
+        }
+        
+        /* Line-through for done tasks */
+        .task-done {
+            text-decoration: line-through;
+            color: #a0aec0;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex justify-center items-start md:items-center p-0 md:p-4">
+
+    <!-- Mobile-like Container -->
+    <div class="w-full max-w-md bg-white/40 backdrop-blur-xl min-h-screen md:min-h-[850px] md:h-[90vh] md:rounded-[40px] md:shadow-2xl relative overflow-hidden flex flex-col border border-white/60">
+        
+        <!-- Header -->
+        <header class="pt-10 pb-6 px-6 glass rounded-b-[30px] z-10 sticky top-0">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-sm font-bold text-pink-400 uppercase tracking-wider mb-1">Welcome back,</p>
+                    <h1 class="text-3xl font-extrabold text-textDark flex items-center gap-2">
+                        Vistaa <span class="text-2xl">🎀</span>
+                    </h1>
+                </div>
+                <div class="w-12 h-12 bg-gradient-to-tr from-pink-300 to-purple-300 rounded-full flex items-center justify-center text-white text-xl shadow-lg border-2 border-white">
+                    ✨
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area (Scrollable) -->
+        <main class="flex-1 overflow-y-auto p-6 pb-28 custom-scrollbar">
+            
+            <!-- 1. KEUANGAN TAB -->
+            <div id="tab-keuangan" class="tab-content active fade-in">
+                <!-- Saldo Card -->
+                <div class="glass-card p-6 mb-6 text-center bg-gradient-to-br from-pink-100 to-softLilac relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mr-4 -mt-4 text-pink-200/50 text-6xl"><i class="ph-fill ph-wallet"></i></div>
+                    <p class="text-sm font-bold text-gray-500 mb-1 relative z-10">Total Uang Vistaa 💸</p>
+                    <h2 class="text-4xl font-extrabold text-textDark mb-2 relative z-10" id="total-saldo">Rp 0</h2>
+                </div>
+
+                <!-- Form Tambah Keuangan -->
+                <div class="glass-card p-5 mb-6">
+                    <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i class="ph ph-plus-circle text-pink-500"></i> Catat Keuangan</h3>
+                    <form id="form-keuangan" class="space-y-3">
+                        <div class="flex gap-2">
+                            <select id="k-tipe" class="w-1/3 bg-white/70 border border-pink-200 rounded-xl p-3 text-sm font-semibold focus:ring-2 ring-pink-300">
+                                <option value="masuk">Pemasukan</option>
+                                <option value="keluar">Pengeluaran</option>
+                            </select>
+                            <input type="number" id="k-nominal" placeholder="Nominal (Rp)" required class="w-2/3 bg-white/70 border border-pink-200 rounded-xl p-3 text-sm focus:ring-2 ring-pink-300">
+                        </div>
+                        <input type="text" id="k-catatan" placeholder="Buat apa nih uangnya? 🤔" required class="w-full bg-white/70 border border-pink-200 rounded-xl p-3 text-sm focus:ring-2 ring-pink-300">
+                        <button type="submit" class="w-full bg-pink-400 hover:bg-pink-500 text-white font-bold py-3 rounded-xl transition-all shadow-md hover:shadow-lg transform hover:-translate-y-1">
+                            Simpan Catatan ✨
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Riwayat Keuangan -->
+                <div>
+                    <h3 class="font-bold text-lg mb-3">Riwayat Transaksi 📝</h3>
+                    <div id="list-keuangan" class="space-y-3">
+                        <!-- List will be generated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. JADWAL & HOBI TAB -->
+            <div id="tab-jadwal" class="tab-content fade-in">
+                <div class="glass-card p-5 mb-6">
+                    <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i class="ph ph-calendar-heart text-purple-500"></i> Mau ngapain hari ini?</h3>
+                    <form id="form-jadwal" class="space-y-3">
+                        <input type="text" id="j-kegiatan" placeholder="Tulis kegiatanmu..." required class="w-full bg-white/70 border border-purple-200 rounded-xl p-3 text-sm focus:ring-2 ring-purple-300">
+                        <div class="flex gap-2">
+                            <select id="j-kategori" class="w-full bg-white/70 border border-purple-200 rounded-xl p-3 text-sm font-semibold focus:ring-2 ring-purple-300">
+                                <option value="rutinitas">Rutinitas 📅</option>
+                                <option value="hobi">Hobi 🎨</option>
+                                <option value="tugas">Tugas / Lainnya 📌</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-purple-400 hover:bg-purple-500 text-white font-bold py-3 rounded-xl transition-all shadow-md hover:shadow-lg transform hover:-translate-y-1">
+                            Tambah Jadwal 🧸
+                        </button>
+                    </form>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-3">Daftar Kegiatanmu 📋</h3>
+                    <div id="list-jadwal" class="space-y-3">
+                        <!-- List will be generated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. MOMEN SPESIAL TAB -->
+            <div id="tab-momen" class="tab-content fade-in">
+                <div class="glass-card p-5 mb-6">
+                    <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i class="ph ph-camera text-teal-500"></i> Abadikan Momen</h3>
+                    <form id="form-momen" class="space-y-3">
+                        <input type="text" id="m-judul" placeholder="Judul Momen (ex: Nongkrong Asik)" required class="w-full bg-white/70 border border-teal-200 rounded-xl p-3 text-sm focus:ring-2 ring-teal-300">
+                        <textarea id="m-cerita" placeholder="Ceritain dong keseruannya hari ini..." rows="3" required class="w-full bg-white/70 border border-teal-200 rounded-xl p-3 text-sm focus:ring-2 ring-teal-300"></textarea>
+                        <input type="date" id="m-tanggal" required class="w-full bg-white/70 border border-teal-200 rounded-xl p-3 text-sm focus:ring-2 ring-teal-300 text-gray-500">
+                        <button type="submit" class="w-full bg-teal-400 hover:bg-teal-500 text-white font-bold py-3 rounded-xl transition-all shadow-md hover:shadow-lg transform hover:-translate-y-1">
+                            Simpan Kenangan 📸
+                        </button>
+                    </form>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-3">Galeri Momen Vistaa 💖</h3>
+                    <div id="list-momen" class="grid grid-cols-1 gap-4">
+                        <!-- List will be generated by JS -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="absolute bottom-0 w-full glass rounded-t-[30px] px-6 py-4 pb-6 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] z-20">
+            <ul class="flex justify-between items-center relative">
+                <li class="w-1/3">
+                    <button onclick="switchTab('keuangan', this)" class="nav-item active w-full flex flex-col items-center gap-1 text-gray-400 transition-all duration-300 relative">
+                        <i class="ph-fill ph-wallet text-2xl"></i>
+                        <span class="text-[10px] font-bold">Keuangan</span>
+                    </button>
+                </li>
+                <li class="w-1/3">
+                    <button onclick="switchTab('jadwal', this)" class="nav-item w-full flex flex-col items-center gap-1 text-gray-400 transition-all duration-300 relative">
+                        <i class="ph-fill ph-calendar-check text-2xl"></i>
+                        <span class="text-[10px] font-bold">Jadwal</span>
+                    </button>
+                </li>
+                <li class="w-1/3">
+                    <button onclick="switchTab('momen', this)" class="nav-item w-full flex flex-col items-center gap-1 text-gray-400 transition-all duration-300 relative">
+                        <i class="ph-fill ph-heart text-2xl"></i>
+                        <span class="text-[10px] font-bold">Momen</span>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Set Default Date for Moment Form
+        document.getElementById('m-tanggal').valueAsDate = new Date();
+
+        // Format Currency Helper
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        };
+
+        // Format Date Helper
+        const formatDate = (dateString) => {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        };
+
+        // Initialize State from LocalStorage
+        let appData = JSON.parse(localStorage.getItem('vistaaApp')) || {
+            keuangan: [],
+            jadwal: [],
+            momen: []
+        };
+
+        // Save State
+        const saveData = () => {
+            localStorage.setItem('vistaaApp', JSON.stringify(appData));
+            renderApp();
+        };
+
+        // Tab Switcher
+        function switchTab(tabId, element) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // Show selected tab
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+
+            // Update Nav Icons
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        // ================= KEUANGAN =================
+        const formKeuangan = document.getElementById('form-keuangan');
+        formKeuangan.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const tipe = document.getElementById('k-tipe').value;
+            const nominal = parseFloat(document.getElementById('k-nominal').value);
+            const catatan = document.getElementById('k-catatan').value;
+
+            const transaksi = {
+                id: Date.now(),
+                tipe,
+                nominal,
+                catatan,
+                tanggal: new Date().toISOString()
+            };
+
+            appData.keuangan.unshift(transaksi);
+            saveData();
+            formKeuangan.reset();
+            
+            Swal.fire({
+                title: 'Yeay!',
+                text: 'Catatan keuangan berhasil disimpan! 💸',
+                icon: 'success',
+                confirmButtonColor: '#ff8fab',
+                background: '#fff0f5',
+            });
+        });
+
+        const hapusKeuangan = (id) => {
+            appData.keuangan = appData.keuangan.filter(item => item.id !== id);
+            saveData();
+        };
+
+        // ================= JADWAL =================
+        const formJadwal = document.getElementById('form-jadwal');
+        formJadwal.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const kegiatan = document.getElementById('j-kegiatan').value;
+            const kategori = document.getElementById('j-kategori').value;
+
+            const jadwalBaru = {
+                id: Date.now(),
+                kegiatan,
+                kategori,
+                selesai: false
+            };
+
+            appData.jadwal.push(jadwalBaru);
+            saveData();
+            formJadwal.reset();
+
+            Swal.fire({
+                title: 'Asyik!',
+                text: 'Jadwal baru berhasil ditambahkan! Semangat ya! 🧸',
+                icon: 'success',
+                confirmButtonColor: '#c084fc',
+                background: '#f3e8ff',
+            });
+        });
+
+        const toggleJadwal = (id) => {
+            const index = appData.jadwal.findIndex(item => item.id === id);
+            if (index !== -1) {
+                appData.jadwal[index].selesai = !appData.jadwal[index].selesai;
+                saveData();
+            }
+        };
+
+        const hapusJadwal = (id) => {
+            appData.jadwal = appData.jadwal.filter(item => item.id !== id);
+            saveData();
+        };
+
+        // ================= MOMEN =================
+        const formMomen = document.getElementById('form-momen');
+        formMomen.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const judul = document.getElementById('m-judul').value;
+            const cerita = document.getElementById('m-cerita').value;
+            const tanggal = document.getElementById('m-tanggal').value;
+
+            const momenBaru = {
+                id: Date.now(),
+                judul,
+                cerita,
+                tanggal
+            };
+
+            appData.momen.unshift(momenBaru);
+            saveData();
+            formMomen.reset();
+            document.getElementById('m-tanggal').valueAsDate = new Date(); // reset date
+
+            Swal.fire({
+                title: 'So Sweet!',
+                text: 'Momen spesialmu udah tersimpan rapi! 💖',
+                icon: 'success',
+                confirmButtonColor: '#2dd4bf',
+                background: '#f0fdfa',
+            });
+        });
+
+        const hapusMomen = (id) => {
+            appData.momen = appData.momen.filter(item => item.id !== id);
+            saveData();
+        };
+
+        // ================= RENDER ALL =================
+        const renderApp = () => {
+            // Render Keuangan
+            const totalSaldoEl = document.getElementById('total-saldo');
+            const listKeuanganEl = document.getElementById('list-keuangan');
+            
+            let totalSaldo = 0;
+            listKeuanganEl.innerHTML = '';
+
+            if (appData.keuangan.length === 0) {
+                listKeuanganEl.innerHTML = `<p class="text-center text-sm text-gray-400 py-4">Belum ada catatan nih, yuk isi! 🌸</p>`;
+            } else {
+                appData.keuangan.forEach(item => {
+                    if (item.tipe === 'masuk') totalSaldo += item.nominal;
+                    else totalSaldo -= item.nominal;
+
+                    const icon = item.tipe === 'masuk' ? '<i class="ph-fill ph-trend-up text-green-500"></i>' : '<i class="ph-fill ph-trend-down text-red-500"></i>';
+                    const colorClass = item.tipe === 'masuk' ? 'text-green-500' : 'text-red-500';
+                    const bgIconClass = item.tipe === 'masuk' ? 'bg-green-100' : 'bg-red-100';
+
+                    listKeuanganEl.innerHTML += `
+                        <div class="glass-card p-4 flex justify-between items-center animate-[fadeIn_0.3s_ease-out]">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 ${bgIconClass} rounded-full flex items-center justify-center text-lg">
+                                    ${icon}
+                                </div>
+                                <div>
+                                    <p class="font-bold text-sm text-textDark">${item.catatan}</p>
+                                    <p class="text-xs text-gray-400">${new Date(item.tanggal).toLocaleDateString('id-ID')}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <p class="font-bold text-sm ${colorClass}">${item.tipe === 'masuk' ? '+' : '-'} ${formatRupiah(item.nominal)}</p>
+                                <button onclick="hapusKeuangan(${item.id})" class="text-gray-300 hover:text-red-400 transition-colors">
+                                    <i class="ph-fill ph-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            totalSaldoEl.textContent = formatRupiah(totalSaldo);
+
+            // Render Jadwal
+            const listJadwalEl = document.getElementById('list-jadwal');
+            listJadwalEl.innerHTML = '';
+
+            if (appData.jadwal.length === 0) {
+                listJadwalEl.innerHTML = `<p class="text-center text-sm text-gray-400 py-4">Wah, jadwalnya masih kosong. Mau ngapain aja nih? ✨</p>`;
+            } else {
+                appData.jadwal.forEach(item => {
+                    let badgeColor = '';
+                    let iconKat = '';
+                    if (item.kategori === 'rutinitas') { badgeColor = 'bg-blue-100 text-blue-600'; iconKat = '📅'; }
+                    else if (item.kategori === 'hobi') { badgeColor = 'bg-pink-100 text-pink-600'; iconKat = '🎨'; }
+                    else { badgeColor = 'bg-yellow-100 text-yellow-600'; iconKat = '📌'; }
+
+                    listJadwalEl.innerHTML += `
+                        <div class="glass-card p-4 flex justify-between items-center animate-[fadeIn_0.3s_ease-out]">
+                            <div class="flex items-center gap-3 w-full">
+                                <input type="checkbox" ${item.selesai ? 'checked' : ''} onchange="toggleJadwal(${item.id})" class="w-5 h-5 rounded border-purple-300 text-purple-500 focus:ring-purple-400 cursor-pointer accent-purple-400">
+                                <div class="flex-1">
+                                    <p class="font-bold text-sm ${item.selesai ? 'task-done' : 'text-textDark'} transition-all">${item.kegiatan}</p>
+                                    <span class="text-[10px] font-bold px-2 py-1 rounded-full ${badgeColor} inline-block mt-1 uppercase tracking-wider">${iconKat} ${item.kategori}</span>
+                                </div>
+                            </div>
+                            <button onclick="hapusJadwal(${item.id})" class="text-gray-300 hover:text-red-400 ml-2">
+                                <i class="ph-fill ph-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+            }
+
+            // Render Momen
+            const listMomenEl = document.getElementById('list-momen');
+            listMomenEl.innerHTML = '';
+
+            if (appData.momen.length === 0) {
+                listMomenEl.innerHTML = `<p class="text-center text-sm text-gray-400 py-4">Belum ada cerita. Tulis momen bahagiamu hari ini! 💌</p>`;
+            } else {
+                appData.momen.forEach(item => {
+                    listMomenEl.innerHTML += `
+                        <div class="glass-card p-5 animate-[fadeIn_0.3s_ease-out] relative">
+                            <button onclick="hapusMomen(${item.id})" class="absolute top-4 right-4 text-gray-300 hover:text-red-400">
+                                <i class="ph-fill ph-trash"></i>
+                            </button>
+                            <p class="text-xs text-teal-500 font-bold mb-1"><i class="ph-fill ph-calendar-blank"></i> ${formatDate(item.tanggal)}</p>
+                            <h4 class="font-extrabold text-lg text-textDark mb-2">${item.judul}</h4>
+                            <p class="text-sm text-gray-600 leading-relaxed bg-white/50 p-3 rounded-xl border border-white/60">${item.cerita}</p>
+                        </div>
+                    `;
+                });
+            }
+        };
+
+        // First initial render
+        renderApp();
+
+    </script>
+</body>
+</html>
